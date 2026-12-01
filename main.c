@@ -1,7 +1,7 @@
 #include <stdio.h>
-#include "src/engine.h"
-#include "src/components/renderables.h"
-#include "src/graphics/shaders.h"
+#include "src/core/engine.h"
+#include "src/foundation/renderables.h"
+#include "src/core/graphics/shaders.h"
 
 int main(void)
 {

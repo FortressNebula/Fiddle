@@ -4,10 +4,10 @@ project(Fiddle C)
 set(CMAKE_C_STANDARD 11)
 set(
     SOURCES
-    src/components/components.c
-    src/components/renderables.c
-    src/engine.c
-    src/graphics/shaders.c
+    src/core/components.c
+    src/core/engine.c
+    src/core/graphics/shaders.c
+    src/foundation/renderables.c
 )
 
 find_package(OpenGL REQUIRED)
@@ -21,7 +21,7 @@ add_executable(Fiddle
     ${SOURCES}
 )
 
-target_include_directories(Fiddle PRIVATE "~/opengl/include")
+target_include_directories(Fiddle PRIVATE "~/opengl/include" "src" )
 target_link_directories(Fiddle PRIVATE "~/opengl/libs")
 
 target_link_libraries(Fiddle

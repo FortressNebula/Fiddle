@@ -1,5 +1,5 @@
 #pragma once
-#include "components/components.h"
+#include "components.h"
 
 // Fiddle object
 // Includes a renderer, updater, and common state

@@ -1,5 +1,5 @@
 #pragma once
-#include "components.h"
+#include "core/components.h"
 
 // Very simple renderable state
 // Stores a vertex array object and a shader
