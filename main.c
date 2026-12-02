@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include "src/core/engine.h"
-#include "src/foundation/renderables.h"
+#include "src/content/renderables.h"
 
 int main(void)
 {
@@ -17,7 +17,7 @@ int main(void)
 
     // Create FObject
     FObject quad;
-    quad.updater = empty_updater();
+    make_static(&quad);
     quad.renderer = flat_coloured_quad_renderer(&shaders, 1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 0.5f, 0.1f);
 
     fiddle_add_object(&fiddle, &quad);

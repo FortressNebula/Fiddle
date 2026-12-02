@@ -1,7 +1,6 @@
 #pragma once
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-#include "components.h"
 #include "fobject.h"
 
 // Instance of Fiddle
@@ -11,15 +10,13 @@ typedef struct {
     // Size of the window
     int width, height;
 
-    // The engine's own updater function and state. Do not touch!
-    Updater updater;
-    // The engine's own renderer function and state. Do not touch!
-    Renderer renderer;
+    // The engine's own FObject. do not touch!
+    FObject engine;
     
-    // Head of the updater chain linked list
-    Updater *updater_chain;
-    // Head of the renderer chain linkde list
-    Renderer *renderer_chain;
+    // Head of the FObject chain linked list
+    FObject *object_list;
+    // Head of the renderer chain linked list
+    FRenderer *renderer_list;
     // GLFW window pointer
     GLFWwindow *window;
 } Fiddle;

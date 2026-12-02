@@ -39,7 +39,7 @@ static GLFWwindow* make_window(int width, int height, char* name)
 }
 #pragma endregion
 
-void fiddle_update(void* state, Renderer *renderer, Updater *chain_head)
+void fiddle_update(void* state, FRenderer *renderer, FObject *chain_head)
 {
     GLFWwindow* window = state;
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
@@ -70,24 +70,23 @@ int fiddle_init(Fiddle *fiddle, int width, int height, char* name)
         return 0;
     }
 
-    Updater updater;
-    updater.laziness = 0;
-    updater.next = NULL;
-    updater.state = fiddle->window;
-    updater.update = fiddle_update;
-    updater.destroy = do_nothing;
-    fiddle->updater = updater;
-    fiddle->updater_chain = &fiddle->updater;
+    FObject engine;
+    engine.laziness = 0;
+    engine.next = NULL;
+    engine.state = fiddle->window;
+    engine.update = fiddle_update;
+    engine.destroy = do_nothing;
+    fiddle->engine = engine;
+    fiddle->object_list = &fiddle->engine;
 
-    Renderer renderer;
+    FRenderer renderer;
     renderer.z = 0;
     renderer.next = NULL;
     renderer.state = NULL;
     renderer.render = fiddle_render;
     renderer.destroy = do_nothing;
-    fiddle->renderer = renderer;
-    fiddle->renderer_chain = &fiddle->renderer;
-    fiddle->updater.renderer = &fiddle->renderer;
+    fiddle->engine.renderer = renderer;
+    fiddle->renderer_list = &fiddle->engine.renderer;
 
     return 1;
 }
@@ -96,9 +95,9 @@ int fiddle_init(Fiddle *fiddle, int width, int height, char* name)
 int fiddle_add_object(Fiddle* fiddle, FObject* object)
 {
     // attach object to updater and renderer chains
-    // only add if run or destroy methods are non-empty
-    attach_updater(fiddle->updater_chain, &object->updater);
-    attach_renderer(fiddle->renderer_chain, &object->renderer);
+    // only add renderer if run or destroy methods are non-empty
+    attach_fobject(fiddle->object_list, object);
+    attach_renderer(fiddle->renderer_list, &object->renderer);
 }
 
 
@@ -108,14 +107,14 @@ int fiddle_run(Fiddle* fiddle)
     while (!glfwWindowShouldClose(fiddle->window))
     {
         // linked list pointers
-        Updater *update_ptr = fiddle->updater_chain;
-        Renderer *renderer_ptr = fiddle->renderer_chain;
+        FObject *updater_ptr = fiddle->object_list;
+        FRenderer *renderer_ptr = fiddle->renderer_list;
 
         // update everything
-        while (update_ptr != NULL)
+        while (updater_ptr != NULL)
         {
-            update_ptr->update(update_ptr->state, update_ptr->renderer, fiddle->updater_chain);
-            update_ptr = update_ptr->next;
+            updater_ptr->update(updater_ptr->state, &updater_ptr->renderer, fiddle->object_list);
+            updater_ptr = updater_ptr->next;
         }
 
         // render everything
@@ -130,7 +129,6 @@ int fiddle_run(Fiddle* fiddle)
     }
 
     // Destroy
-    destroy_renderers(fiddle->renderer_chain);
-    destroy_updaters(fiddle->updater_chain);
+    destroy_fobjects(fiddle->object_list);
     return 0;
 }

@@ -9,7 +9,7 @@ int standard_shaders_init(StandardShaders* registry)
     int success = 1;
 
     // Flat quad shader
-    registry->flat_quad = create_shader_program("src/foundation/shaders/flat_quad.frag", "src/foundation/shaders/flat_quad.vert");
+    registry->flat_quad = create_shader_program("src/content/shaders/flat_quad.frag", "src/content/shaders/flat_quad.vert");
     if (registry->flat_quad == -1)
     {
         printf("Failed to create shader program for flat quad");
@@ -29,10 +29,10 @@ static void flat_coloured_quad_draw(void* state)
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 }
 
-Renderer flat_coloured_quad_renderer(StandardShaders* shader_registry, float width, float height, float x, float y, float r, float g, float b)
+FRenderer flat_coloured_quad_renderer(StandardShaders* shader_registry, float width, float height, float x, float y, float r, float g, float b)
 {
     // Create renderer
-    Renderer renderer;
+    FRenderer renderer;
     renderer.z = 0;
     renderer.next = NULL;
     renderer.destroy = free_state;

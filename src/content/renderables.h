@@ -1,5 +1,5 @@
 #pragma once
-#include "core/components.h"
+#include "core/fobject.h"
 
 // Standard shaders registry
 typedef struct {
@@ -30,4 +30,4 @@ typedef struct {
 // Z-value is 0 by default
 // RGB defines colour of quad
 // Returns a success value
-Renderer flat_coloured_quad_renderer(StandardShaders* shader_registry, float width, float height, float x, float y, float r, float g, float b);
+FRenderer flat_coloured_quad_renderer(StandardShaders* shader_registry, float width, float height, float x, float y, float r, float g, float b);
