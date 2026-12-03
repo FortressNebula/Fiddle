@@ -3,7 +3,8 @@
 #include <stdlib.h>
 
 void update_nothing(void *state, FRenderer *renderer, FObject *chain_head) {}
-void do_nothing(void *state) {}
+void draw_nothing(void *state, FGraphicsContext *ctx, void *special_ctx) {}
+void destroy_nothing(void *state) {}
 void free_state(void *state) {free(state);}
 
 void make_static(FObject *updater)
@@ -13,7 +14,7 @@ void make_static(FObject *updater)
     updater->bitmask = 0;
     updater->next = NULL;
     updater->update = update_nothing;
-    updater->destroy = do_nothing;
+    updater->destroy = destroy_nothing;
 }
 
 void make_renderless(FObject *updater)
@@ -22,8 +23,8 @@ void make_renderless(FObject *updater)
     renderer.z = 0;
     renderer.state = NULL;
     renderer.next = NULL;
-    renderer.render = do_nothing;
-    renderer.destroy = do_nothing;
+    renderer.render = draw_nothing;
+    renderer.destroy = destroy_nothing;
     updater->renderer = renderer;
 }
 
@@ -37,7 +38,7 @@ void attach_fobject(FObject *chain_head, FObject *updater)
 
 void attach_renderer(FRenderer *chain_head, FRenderer *renderer)
 {
-    if (renderer->render == do_nothing && renderer->destroy == do_nothing)
+    if (renderer->render == draw_nothing && renderer->destroy == destroy_nothing)
         return;
     
     while (chain_head->next != NULL)
@@ -56,7 +57,6 @@ void destroy_fobjects(FObject *chain_head)
     
     chain_head->renderer.destroy(chain_head->renderer.state);
     chain_head->destroy(chain_head->state);
-    free(chain_head);
 }
 
 FObject* safe_traverse_fobjects(FObject *current, int laziness)

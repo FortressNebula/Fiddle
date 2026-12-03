@@ -1,24 +1,10 @@
 #pragma once
 #include "core/fobject.h"
 
-// Standard shaders registry
-typedef struct {
-    // Flat quad shader
-    unsigned int flat_quad;
-    int flat_quad_colour_uniform;
-
-} StandardShaders;
-
-// Initialise a standard shaders registry
-int standard_shaders_init(StandardShaders* registry);
-
 // Flat coloured quad renderable state
 // Stores a VAO and a colour as three floating point RGB values
-// Also stores a shader program
 typedef struct {
     unsigned int VAO;
-    unsigned int shader_program;
-    int colour_uniform;
     float r,g,b;
 } FlatColouredQuadRenderable;
 
@@ -30,4 +16,4 @@ typedef struct {
 // Z-value is 0 by default
 // RGB defines colour of quad
 // Returns a success value
-FRenderer flat_coloured_quad_renderer(StandardShaders* shader_registry, float width, float height, float x, float y, float r, float g, float b);
+FRenderer flat_coloured_quad_renderer(float width, float height, float x, float y, float r, float g, float b);

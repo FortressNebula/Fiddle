@@ -1,4 +1,5 @@
 #pragma once
+#include "graphics/rendering.h"
 
 // Fiddle object
 typedef struct FObject FObject;
@@ -16,7 +17,7 @@ struct FRenderer {
 
     // Render the FObject, ran after updating
     // @param state the state of the renderer as defined by the user
-    void (*render)(void *state);
+    void (*render)(void *state, FGraphicsContext *ctx, void *special_ctx);
     // Destroy the FObject, ran just before object destruction
     // Destroyed in the order specified by the FObject's laziness, not z-index
     // @param state the state of the renderer as defined by the user
@@ -58,9 +59,12 @@ struct FObject {
 // Dummy update method
 // Assign to an update method if object is static
 void update_nothing(void *state, FRenderer *renderer, FObject *chain_head);
-// Dummy method
-// Assign if object has no state to destroy, or nothing to render
-void do_nothing(void *state);
+// Dummy draw method
+// Assign to a render method if object is invisible
+void draw_nothing(void *state, FGraphicsContext *ctx, void *special_ctx);
+// Dummy destruction method
+// Assign if object has no state to destroy
+void destroy_nothing(void *state);
 // Generic destructor, frees the state
 void free_state(void *state);
 

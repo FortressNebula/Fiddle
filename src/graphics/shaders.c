@@ -92,3 +92,35 @@ unsigned int create_shader_program(char* frag_file, char* vert_file)
 
     return program;
 }
+
+// STANDARD SHADERS
+static int handles[NUM_HANDLES];
+
+// Initialise standard shaders
+int standard_shaders_init(void)
+{
+    int success = 1;
+
+    // Flat quad shader
+    handles[FLAT_QUAD_SHADER] = create_shader_program("src/graphics/glsl/flat_quad.frag", "src/graphics/glsl/flat_quad.vert");
+    if (handles[FLAT_QUAD_SHADER] != -1)
+    {
+        handles[FLAT_QUAD_MODEL_MAT] = glGetUniformLocation(handles[FLAT_QUAD_SHADER], "model");
+        handles[FLAT_QUAD_PROJ_MAT] = glGetUniformLocation(handles[FLAT_QUAD_SHADER], "proj");
+        handles[FLAT_QUAD_COLOUR] = glGetUniformLocation(handles[FLAT_QUAD_SHADER], "quadColour");
+    }
+    else success = 0;
+
+    return success;
+}
+
+void standard_shaders_destroy(void)
+{
+    glDeleteProgram(handles[FLAT_QUAD_SHADER]);
+}
+
+// Retrieve a handle from standard shaders
+int standard_shaders_get(StandardShaders val)
+{
+    return handles[val];
+}

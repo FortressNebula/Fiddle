@@ -1,4 +1,6 @@
 #include "engine.h"
+#include "graphics/rendering.h"
+#include "graphics/shaders.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -39,7 +41,7 @@ static GLFWwindow* make_window(int width, int height, char* name)
 }
 #pragma endregion
 
-void fiddle_update(void* state, FRenderer *renderer, FObject *chain_head)
+void fiddle_update(void *state, FRenderer *renderer, FObject *chain_head)
 {
     GLFWwindow* window = state;
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
@@ -50,7 +52,7 @@ void fiddle_update(void* state, FRenderer *renderer, FObject *chain_head)
 }
 
 
-void fiddle_render(void* state)
+void fiddle_render(void *state, FGraphicsContext *ctx, void *special_ctx)
 {
     glClearColor(0.1f, 0.1f, 0.2f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
@@ -70,12 +72,18 @@ int fiddle_init(Fiddle *fiddle, int width, int height, char* name)
         return 0;
     }
 
+    if (!standard_shaders_init())
+    {
+        printf("Failed to compile standard shaders!");
+        return 0;
+    }
+
     FObject engine;
     engine.laziness = 0;
     engine.next = NULL;
     engine.state = fiddle->window;
     engine.update = fiddle_update;
-    engine.destroy = do_nothing;
+    engine.destroy = destroy_nothing;
     fiddle->engine = engine;
     fiddle->object_list = &fiddle->engine;
 
@@ -84,11 +92,29 @@ int fiddle_init(Fiddle *fiddle, int width, int height, char* name)
     renderer.next = NULL;
     renderer.state = NULL;
     renderer.render = fiddle_render;
-    renderer.destroy = do_nothing;
+    renderer.destroy = destroy_nothing;
     fiddle->engine.renderer = renderer;
     fiddle->renderer_list = &fiddle->engine.renderer;
 
+    FGraphicsContext context;
+    for (size_t i = 0; i < NUM_CAMERAS; i++)
+        glm_mat4_identity(context.cameras[i]);
+    fiddle->gfx_context = context;
+
+    
     return 1;
+}
+
+
+void fiddle_special_gfx_context(Fiddle *fiddle, void* ctx)
+{
+    fiddle->special_gfx_context = ctx;
+}
+
+
+void fiddle_camera_set(Fiddle *fiddle, mat4 camera, FGCTXCameraID cameraID)
+{
+    memcpy(fiddle->gfx_context.cameras[cameraID], camera, sizeof(mat4));
 }
 
 
@@ -120,7 +146,7 @@ int fiddle_run(Fiddle* fiddle)
         // render everything
         while (renderer_ptr != NULL)
         {
-            renderer_ptr->render(renderer_ptr->state);
+            renderer_ptr->render(renderer_ptr->state, &fiddle->gfx_context, fiddle->special_gfx_context);
             renderer_ptr = renderer_ptr->next;
         }
 

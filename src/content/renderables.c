@@ -1,35 +1,22 @@
 #include "renderables.h"
-#include "core/graphics/shaders.h"
+#include "graphics/shaders.h"
 #include <glad/glad.h>
 #include <stdlib.h>
 #include <stdio.h>
 
-int standard_shaders_init(StandardShaders* registry)
-{
-    int success = 1;
-
-    // Flat quad shader
-    registry->flat_quad = create_shader_program("src/content/shaders/flat_quad.frag", "src/content/shaders/flat_quad.vert");
-    if (registry->flat_quad == -1)
-    {
-        printf("Failed to create shader program for flat quad");
-        success = 0;
-    }
-    else
-        registry->flat_quad_colour_uniform = glGetUniformLocation(registry->flat_quad, "quadColour");
-    
-    return success;
-}
-
-static void flat_coloured_quad_draw(void* state)
+static void flat_coloured_quad_draw(void *state, FGraphicsContext *ctx, void *special_ctx)
 {
     FlatColouredQuadRenderable* renderable = state;
-    glUseProgram(renderable->shader_program);
-    glUniform4f(renderable->colour_uniform, renderable->r, renderable->g, renderable->b, 1.0f);
+    glUseProgram(standard_shaders_get(FLAT_QUAD_SHADER));
+    glUniform4f(standard_shaders_get(FLAT_QUAD_COLOUR), renderable->r, renderable->g, renderable->b, 1.0f);
+    mat4 i;
+    glm_mat4_identity(i);
+    glUniformMatrix4fv(standard_shaders_get(FLAT_QUAD_MODEL_MAT), 1, GL_FALSE, (const float *)i);
+    glUniformMatrix4fv(standard_shaders_get(FLAT_QUAD_PROJ_MAT), 1, GL_FALSE, (const float *)ctx->cameras[REGULAR_CAMERA]);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 }
 
-FRenderer flat_coloured_quad_renderer(StandardShaders* shader_registry, float width, float height, float x, float y, float r, float g, float b)
+FRenderer flat_coloured_quad_renderer(float width, float height, float x, float y, float r, float g, float b)
 {
     // Create renderer
     FRenderer renderer;
@@ -49,10 +36,10 @@ FRenderer flat_coloured_quad_renderer(StandardShaders* shader_registry, float wi
     };
 
     float vertices[] = {
-        x, y, 0.0f,
-        x + width, y, 0.0f,
-        x + width, y - height, 0.0f,
-        x, y - height, 0.0f
+        x, y, -0.5f,
+        x + width, y, -0.5f,
+        x + width, y - height, -0.5f,
+        x, y - height, -0.5f
     };
 
     // Gen buffers
@@ -70,9 +57,6 @@ FRenderer flat_coloured_quad_renderer(StandardShaders* shader_registry, float wi
     // Set up vertex attrs
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
-    // Set up shader
-    renderable->shader_program = shader_registry->flat_quad;
-    renderable->colour_uniform = shader_registry->flat_quad_colour_uniform;
     renderable->VAO = VAO;
 
     renderer.state = renderable;
