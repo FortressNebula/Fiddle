@@ -1,13 +1,15 @@
 #pragma once
 #include "core/fobject.h"
+#include <cglm/cglm.h>
 
 // Flat coloured quad renderable state
 // Stores a VAO and a colour as three floating point RGB values
 typedef struct {
     unsigned int VAO;
     float r,g,b;
+    mat4 transform;
 } FlatColouredQuadRenderable;
-
+ 
 // Creates a renderer for a flat coloured quad
 // Vertices should be given in the format XYZ, in the order
 // 0 -- 1

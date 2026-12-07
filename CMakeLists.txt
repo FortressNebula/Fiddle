@@ -6,6 +6,7 @@ set(
     SOURCES
     src/core/fobject.c
     src/core/engine.c
+    src/core/math.c
     src/graphics/shaders.c
     src/graphics/rendering.c
     src/content/renderables.c

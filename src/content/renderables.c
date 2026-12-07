@@ -9,9 +9,7 @@ static void flat_coloured_quad_draw(void *state, FGraphicsContext *ctx, void *sp
     FlatColouredQuadRenderable* renderable = state;
     glUseProgram(standard_shaders_get(FLAT_QUAD_SHADER));
     glUniform4f(standard_shaders_get(FLAT_QUAD_COLOUR), renderable->r, renderable->g, renderable->b, 1.0f);
-    mat4 i;
-    glm_mat4_identity(i);
-    glUniformMatrix4fv(standard_shaders_get(FLAT_QUAD_MODEL_MAT), 1, GL_FALSE, (const float *)i);
+    glUniformMatrix4fv(standard_shaders_get(FLAT_QUAD_MODEL_MAT), 1, GL_FALSE, (const float *)renderable->transform);
     glUniformMatrix4fv(standard_shaders_get(FLAT_QUAD_PROJ_MAT), 1, GL_FALSE, (const float *)ctx->cameras[REGULAR_CAMERA]);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 }
@@ -58,6 +56,7 @@ FRenderer flat_coloured_quad_renderer(float width, float height, float x, float 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
     renderable->VAO = VAO;
+    glm_mat4_identity(renderable->transform);
 
     renderer.state = renderable;
     renderer.render = flat_coloured_quad_draw;
